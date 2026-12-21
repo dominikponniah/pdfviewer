@@ -11,7 +11,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.commit
+import androidx.fragment.app.commitNow
 import androidx.pdf.viewer.fragment.PdfViewerFragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -76,22 +76,16 @@ class MainActivity : AppCompatActivity() {
         // Teilen nur für content://-URIs: file:// dürfte ohnehin nicht weitergegeben werden.
         menu?.findItem(R.id.action_share)?.isVisible = uri.scheme == "content"
 
-        val existing = supportFragmentManager.findFragmentByTag(TAG_PDF) as? PdfViewerFragment
-        if (existing != null) {
-            if (existing.documentUri != uri) existing.documentUri = uri
-        } else {
-            val fragment = object : PdfViewerFragment() {
-                override fun onLoadDocumentError(error: Throwable) {
-                    Toast.makeText(
-                        this@MainActivity, R.string.load_error, Toast.LENGTH_LONG,
-                    ).show()
-                }
-            }
-            fragment.documentUri = uri
-            supportFragmentManager.commit {
+        // Wichtig: documentUri darf erst gesetzt werden, wenn das Fragment an die Activity
+        // angehängt ist (der ViewModel-Zugriff schlägt sonst fehl). Deshalb commitNow().
+        var fragment = supportFragmentManager.findFragmentByTag(TAG_PDF) as? PdfViewerFragment
+        if (fragment == null) {
+            fragment = AppPdfViewerFragment()
+            supportFragmentManager.commitNow {
                 replace(R.id.pdf_container, fragment, TAG_PDF)
             }
         }
+        if (fragment.documentUri != uri) fragment.documentUri = uri
     }
 
     private fun onMenuItem(item: MenuItem): Boolean = when (item.itemId) {
@@ -115,6 +109,13 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent.createChooser(send, getString(R.string.share_pdf)))
         } catch (_: ActivityNotFoundException) {
             // Keine App zum Teilen vorhanden: nichts zu tun.
+        }
+    }
+
+    /** Eigene Klasse mit öffentlichem Standardkonstruktor, damit Android sie wiederherstellen kann. */
+    class AppPdfViewerFragment : PdfViewerFragment() {
+        override fun onLoadDocumentError(error: Throwable) {
+            context?.let { Toast.makeText(it, R.string.load_error, Toast.LENGTH_LONG).show() }
         }
     }
 
