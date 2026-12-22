@@ -13,4 +13,5 @@
     <string name="version_label">Version %1$s</string>
     <string name="link_blocked">Dieser Link-Typ wird aus Sicherheitsgründen nicht geöffnet.</string>
     <string name="link_no_app">Keine App zum Öffnen des Links gefunden.</string>
+    <string name="ocr_toggle">Texterkennung (OCR)</string>
 </resources>

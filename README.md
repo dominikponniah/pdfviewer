@@ -8,15 +8,23 @@ Er nutzt die quelloffene Jetpack-Bibliothek `androidx.pdf` (`PdfViewerFragment`)
 - Funktionen: Scrollen, Zoomen, Textsuche und -auswahl (durch die Bibliothek), Teilen
 - `minSdk` 28, Material 3, Hell-/Dunkelmodus nach Systemvorgabe
 
+## Varianten
+
+- **lean** (`de.example.pdfviewer`): ohne Texterkennung, keine Google-Komponenten.
+- **ocr** (`de.example.pdfviewer.ocr`): zusätzlich ML Kit Text Recognition mit gebündeltem
+  Modell (offline, ohne Play Services). Die Erkennung ist im Menü „Texterkennung (OCR)"
+  standardmäßig aus und lässt sich dort einschalten. INTERNET und der Telemetrie-Versand von
+  ML Kit sind per Manifest entfernt (`app/src/ocr/AndroidManifest.xml`).
+
 ## Bauen
 
 Voraussetzungen: JDK 17+ und Android SDK (Plattform 36, inkl. Erweiterung Level 19).
 
 ```bash
-./gradlew assembleDebug
+./gradlew assembleLeanDebug assembleOcrDebug
 ```
 
-Die APK liegt danach unter `app/build/outputs/apk/debug/app-debug.apk`.
+Die APKs liegen danach unter `app/build/outputs/apk/<variante>/debug/`.
 Die Paket-ID (`appId`) steht zentral in `gradle.properties`.
 
 Hinweis: `assembleRelease` erzeugt nur eine **unsignierte** APK. Zum Installieren
@@ -32,4 +40,5 @@ muss sie mit einem eigenen Schlüssel signiert werden.
 ## Datenschutz-Entscheidung
 
 `androidx.pdf:pdf-ocr-play-services` (ML Kit über Play Services) ist ausgeschlossen
-(siehe `app/build.gradle.kts`). OCR für gescannte PDFs ist dadurch nicht verfügbar.
+(siehe `app/build.gradle.kts`). In der Variante `lean` ist OCR für gescannte PDFs deshalb
+nicht verfügbar, die Variante `ocr` nutzt stattdessen den gebündelten ML-Kit-Anschluss.

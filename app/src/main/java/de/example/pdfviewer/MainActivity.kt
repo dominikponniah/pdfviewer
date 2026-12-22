@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.pdf.ExperimentalPdfApi
 import androidx.pdf.PdfDocument
 import androidx.pdf.content.ExternalLink
+import androidx.pdf.ocr.OcrProvider
 import androidx.pdf.view.PdfView
 import androidx.pdf.viewer.fragment.PdfViewerFragment
 import com.google.android.material.appbar.MaterialToolbar
@@ -155,6 +156,10 @@ class MainActivity : AppCompatActivity() {
         // Teilen und „Öffnen mit" nur für content://-URIs: file:// dürfte nicht weitergegeben werden.
         menu.findItem(R.id.action_share).isVisible = documentLoaded && isContent
         menu.findItem(R.id.action_open_with).isVisible = documentLoaded && isContent
+        menu.findItem(R.id.action_ocr).apply {
+            isVisible = OcrSupport.AVAILABLE
+            isChecked = OcrSupport.isEnabled(this@MainActivity)
+        }
     }
 
     private fun onMenuItem(item: MenuItem): Boolean = when (item.itemId) {
@@ -167,7 +172,18 @@ class MainActivity : AppCompatActivity() {
         R.id.action_share -> { sharePdf(); true }
         R.id.action_open_with -> { openWith(); true }
         R.id.action_print -> { printPdf(); true }
+        R.id.action_ocr -> { toggleOcr(item); true }
         else -> false
+    }
+
+    private fun toggleOcr(item: MenuItem) {
+        val enabled = !item.isChecked
+        OcrSupport.setEnabled(this, enabled)
+        item.isChecked = enabled
+        // Der Provider wird beim Erstellen des Fragments gewählt: Dokument neu laden.
+        val uri = documentUri ?: return
+        pdfFragment()?.let { supportFragmentManager.commitNow { remove(it) } }
+        showDocument(uri)
     }
 
     private fun launchPicker() {
@@ -254,6 +270,9 @@ class MainActivity : AppCompatActivity() {
             (activity as? MainActivity)?.onDocumentLoaded()
             fitToWidth(document)
         }
+
+        @OptIn(ExperimentalPdfApi::class)
+        override fun onInitOcrProvider(): OcrProvider? = OcrSupport.createProvider(requireContext())
 
         override fun onLoadDocumentError(error: Throwable) {
             context?.let { Toast.makeText(it, R.string.load_error, Toast.LENGTH_LONG).show() }

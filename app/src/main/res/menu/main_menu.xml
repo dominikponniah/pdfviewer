@@ -23,6 +23,12 @@
         android:visible="false"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_ocr"
+        android:checkable="true"
+        android:title="@string/ocr_toggle"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_open"
         android:title="@string/open_other_pdf"
         app:showAsAction="never" />
