@@ -11,6 +11,7 @@ import android.provider.OpenableColumns
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -61,6 +62,8 @@ class MainActivity : AppCompatActivity() {
 
         emptyState = findViewById(R.id.empty_state)
         findViewById<MaterialButton>(R.id.button_open).setOnClickListener { launchPicker() }
+        findViewById<TextView>(R.id.version_label).text =
+            getString(R.string.version_label, packageManager.getPackageInfo(packageName, 0).versionName)
 
         val restored = savedInstanceState?.let {
             @Suppress("DEPRECATION")

@@ -10,4 +10,5 @@
     <string name="back">Zurück</string>
     <string name="empty_hint">Wähle eine PDF-Datei aus, um sie anzuzeigen.</string>
     <string name="load_error">Die PDF-Datei konnte nicht geöffnet werden.</string>
+    <string name="version_label">Version %1$s</string>
 </resources>
