@@ -11,4 +11,6 @@
     <string name="empty_hint">Wähle eine PDF-Datei aus, um sie anzuzeigen.</string>
     <string name="load_error">Die PDF-Datei konnte nicht geöffnet werden.</string>
     <string name="version_label">Version %1$s</string>
+    <string name="link_blocked">Dieser Link-Typ wird aus Sicherheitsgründen nicht geöffnet.</string>
+    <string name="link_no_app">Keine App zum Öffnen des Links gefunden.</string>
 </resources>

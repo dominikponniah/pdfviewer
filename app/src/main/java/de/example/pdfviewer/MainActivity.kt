@@ -2,6 +2,7 @@ package de.example.pdfviewer
 
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -22,6 +23,7 @@ import androidx.fragment.app.commitNow
 import androidx.lifecycle.lifecycleScope
 import androidx.pdf.ExperimentalPdfApi
 import androidx.pdf.PdfDocument
+import androidx.pdf.content.ExternalLink
 import androidx.pdf.view.PdfView
 import androidx.pdf.viewer.fragment.PdfViewerFragment
 import com.google.android.material.appbar.MaterialToolbar
@@ -218,6 +220,29 @@ class MainActivity : AppCompatActivity() {
         @OptIn(ExperimentalPdfApi::class)
         override fun onPdfViewCreated(pdfView: PdfView) {
             pdfViewRef = pdfView
+            // Links im Dokument: Seitensprünge handhabt die Bibliothek selbst. Externe Links
+            // werden nur für Web, E-Mail und Telefon geöffnet, alles andere wird blockiert,
+            // damit ein präpariertes PDF keine beliebigen App-Schemata auslösen kann.
+            pdfView.setLinkClickListener(object : PdfView.LinkClickListener {
+                override fun onLinkClicked(externalLink: ExternalLink): Boolean {
+                    openExternalLink(pdfView.context, externalLink.uri)
+                    return true
+                }
+            })
+        }
+
+        private fun openExternalLink(context: Context, uri: Uri) {
+            val scheme = uri.scheme?.lowercase()
+            if (scheme !in ALLOWED_LINK_SCHEMES) {
+                Toast.makeText(context, R.string.link_blocked, Toast.LENGTH_SHORT).show()
+                return
+            }
+            val intent = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+            try {
+                context.startActivity(intent)
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(context, R.string.link_no_app, Toast.LENGTH_SHORT).show()
+            }
         }
 
         override fun onDestroyView() {
@@ -259,6 +284,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
+        val ALLOWED_LINK_SCHEMES = setOf("http", "https", "mailto", "tel")
         const val KEY_URI = "document_uri"
         const val TAG_PDF = "pdf_viewer"
     }
