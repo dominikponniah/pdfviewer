@@ -2,12 +2,28 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/action_open"
-        android:title="@string/open_pdf"
-        app:showAsAction="never" />
+        android:id="@+id/action_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/search"
+        android:visible="false"
+        app:showAsAction="always" />
     <item
         android:id="@+id/action_share"
         android:title="@string/share_pdf"
         android:visible="false"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_open_with"
+        android:title="@string/open_with"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_print"
+        android:title="@string/print_pdf"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_open"
+        android:title="@string/open_other_pdf"
         app:showAsAction="never" />
 </menu>
